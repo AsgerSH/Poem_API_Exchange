@@ -7,14 +7,14 @@ import static io.javalin.apibuilder.ApiBuilder.path;
 
 public class Routes {
 
-private Sample1Routes sample1Routes = new Sample1Routes();
-private Sample2Routes sample2Routes = new Sample2Routes();
+private PoemRoutes poemRoutes = new PoemRoutes();
+private PoemsRoutes poemsRoutes = new PoemsRoutes();
 
 public EndpointGroup getRoutes() {
     return () -> {
         get("/", ctx -> ctx.result("Hello World"));
-        path("/sample1", sample1Routes.getRoutes());
-        path("/sample2", sample2Routes.getRoutes());
+        path("/poem", poemRoutes.getRoutes());
+        path("/poems", poemsRoutes.getRoutes());
     };
 }
 }

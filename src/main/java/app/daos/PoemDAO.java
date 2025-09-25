@@ -1,73 +1,75 @@
 package app.daos;
 
-import app.dtos.SampleDTO;
-import app.entities.Sample;
+import app.dtos.PoemDTO;
+import app.entities.Poem;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.TypedQuery;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class SampleDAO {
+public class PoemDAO {
 
-    private static SampleDAO instance;
+    private static PoemDAO instance;
     private static EntityManagerFactory emf;
 
-    private SampleDAO() {}
+    private PoemDAO() {}
 
-    public static SampleDAO getInstance(EntityManagerFactory emf) {
+    public static PoemDAO getInstance(EntityManagerFactory emf) {
         if (instance == null) {
-            instance = new SampleDAO();
-            SampleDAO.emf = emf;
+            instance = new PoemDAO();
+            PoemDAO.emf = emf;
         }
         return instance;
     }
 
-    public List<SampleDTO> getAllSamples() {
+    public List<PoemDTO> getAllPoems() {
         try (var em = emf.createEntityManager()) {
-            TypedQuery<Sample> query = em.createQuery("SELECT s FROM Sample s", Sample.class);
-            return SampleDTO.toDTOList(query.getResultList());
+            TypedQuery<Poem> query = em.createQuery("SELECT p FROM Poem p", Poem.class);
+            return PoemDTO.toDTOList(query.getResultList());
         }
     }
 
-    public SampleDTO create(SampleDTO dto) {
-        var entity = new Sample(dto);
+    public PoemDTO create(PoemDTO dto) {
+        var entity = new Poem(dto);
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();
             tx.begin();
             em.persist(entity);
             tx.commit();
-            return new SampleDTO(entity);
+            return new PoemDTO(entity);
         }
     }
 
-    public List<SampleDTO> createFromList(SampleDTO[] dtos) {
-        List<SampleDTO> createdList = new ArrayList<>();
-        for (SampleDTO dto : dtos) {
+    public List<PoemDTO> createFromList(PoemDTO[] dtos) {
+        List<PoemDTO> createdList = new ArrayList<>();
+        for (PoemDTO dto : dtos) {
             createdList.add(create(dto));
         }
         return createdList;
     }
 
-    public SampleDTO getById(int id) {
+    public PoemDTO getById(int id) {
         try (var em = emf.createEntityManager()) {
-            var entity = em.find(Sample.class, id);
-            return (entity != null) ? new SampleDTO(entity) : null;
+            var entity = em.find(Poem.class, id);
+            return (entity != null) ? new PoemDTO(entity) : null;
         }
     }
 
     // Note: returns null if entity not found
-    public SampleDTO update(int id, SampleDTO dto) {
+    public PoemDTO update(int id, PoemDTO dto) {
         try (var em = emf.createEntityManager()) {
-            Sample entity = em.find(Sample.class, id);
+            Poem entity = em.find(Poem.class, id);
             if (entity != null) {
                 var tx = em.getTransaction();
                 tx.begin();
-                entity.setUserName(dto.getUserName());
-                entity.setSampleNumber(dto.getSampleNumber());
+                entity.setId(dto.getId());
+                entity.setTitle(dto.getTitle());
+                entity.setText(dto.getText());
+                entity.setAuthor(dto.getAuthor());
                 em.merge(entity);
                 tx.commit();
-                return new SampleDTO(entity);
+                return new PoemDTO(entity);
             }
             return null;
         }
@@ -77,7 +79,7 @@ public class SampleDAO {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();
             tx.begin();
-            var entity = em.find(Sample.class, id);
+            var entity = em.find(Poem.class, id);
             if (entity != null) {
                 em.remove(entity);
             }
@@ -89,7 +91,7 @@ public class SampleDAO {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();
             tx.begin();
-            em.createQuery("DELETE FROM Sample").executeUpdate();
+            em.createQuery("DELETE FROM Poem").executeUpdate();
             tx.commit();
         }
     }
